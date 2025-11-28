@@ -1,0 +1,263 @@
+{% extends "base.html" %}
+
+{% block title %}Teacher Dashboard - Staff Management System{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-12">
+        <h2 class="mb-4">
+            <i class="fas fa-chalkboard-teacher me-2"></i>
+            Teacher Dashboard
+        </h2>
+    </div>
+</div>
+
+<!-- Welcome Section -->
+<div class="row mb-4">
+    <div class="col-12">
+        <div class="card bg-primary text-white">
+            <div class="card-body">
+                <div class="row align-items-center">
+                    <div class="col-md-8">
+                        <h4 class="card-title">Welcome, {{ current_user.full_name }}!</h4>
+                        <p class="card-text">Manage your attendance, view your timetable, and track your performance.</p>
+                    </div>
+                    <div class="col-md-4 text-md-end">
+                        <i class="fas fa-chalkboard-teacher fa-3x"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Quick Actions -->
+<div class="row g-4 mb-4">
+    <div class="col-md-3">
+        <div class="card text-center h-100">
+            <div class="card-body">
+                <i class="fas fa-sign-in-alt fa-2x text-success mb-3"></i>
+                <h5 class="card-title">Check In</h5>
+                <p class="card-text">Record your arrival time</p>
+                <a href="{{ url_for('check_in') }}" class="btn btn-success">
+                    <i class="fas fa-clock me-2"></i>Check In
+                </a>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-3">
+        <div class="card text-center h-100">
+            <div class="card-body">
+                <i class="fas fa-sign-out-alt fa-2x text-danger mb-3"></i>
+                <h5 class="card-title">Check Out</h5>
+                <p class="card-text">Record your departure time</p>
+                <a href="{{ url_for('check_out') }}" class="btn btn-danger">
+                    <i class="fas fa-clock me-2"></i>Check Out
+                </a>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-3">
+        <div class="card text-center h-100">
+            <div class="card-body">
+                <i class="fas fa-fingerprint fa-2x text-info mb-3"></i>
+                <h5 class="card-title">Face Recognition</h5>
+                <p class="card-text">Register or verify your face</p>
+                <a href="{{ url_for('register_face') }}" class="btn btn-info">
+                    <i class="fas fa-camera me-2"></i>Register Face
+                </a>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-3">
+        <div class="card text-center h-100">
+            <div class="card-body">
+                <i class="fas fa-calendar-alt fa-2x text-warning mb-3"></i>
+                <h5 class="card-title">My Timetable</h5>
+                <p class="card-text">View your class schedule</p>
+                <button class="btn btn-warning" data-bs-toggle="modal" data-bs-target="#timetableModal">
+                    <i class="fas fa-calendar me-2"></i>View Timetable
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Today's Status -->
+<div class="row g-4 mb-4">
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0">
+                    <i class="fas fa-clock me-2"></i>Today's Attendance Status
+                </h5>
+            </div>
+            <div class="card-body">
+                {% if today_attendance %}
+                    <div class="row">
+                        <div class="col-6">
+                            <p class="mb-1"><strong>Check In:</strong></p>
+                            <p class="text-success">
+                                <i class="fas fa-check-circle me-2"></i>
+                                {{ today_attendance.time_in.strftime('%H:%M') }}
+                            </p>
+                        </div>
+                        <div class="col-6">
+                            <p class="mb-1"><strong>Check Out:</strong></p>
+                            {% if today_attendance.time_out %}
+                                <p class="text-success">
+                                    <i class="fas fa-check-circle me-2"></i>
+                                    {{ today_attendance.time_out.strftime('%H:%M') }}
+                                </p>
+                            {% else %}
+                                <p class="text-warning">
+                                    <i class="fas fa-clock me-2"></i>
+                                    Not checked out
+                                </p>
+                            {% endif %}
+                        </div>
+                    </div>
+                    <div class="mt-3">
+                        <span class="badge bg-{{ 'success' if today_attendance.status == 'present' else 'warning' if today_attendance.status == 'late' else 'danger' }}">
+                            {{ today_attendance.status.title() }}
+                        </span>
+                    </div>
+                {% else %}
+                    <p class="text-muted text-center">
+                        <i class="fas fa-info-circle me-2"></i>
+                        No attendance record for today. Please check in.
+                    </p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0">
+                    <i class="fas fa-chart-line me-2"></i>Performance Overview
+                </h5>
+            </div>
+            <div class="card-body">
+                <div class="row text-center">
+                    <div class="col-4">
+                        <h4 class="text-primary">85%</h4>
+                        <small class="text-muted">Attendance Rate</small>
+                    </div>
+                    <div class="col-4">
+                        <h4 class="text-success">8.5</h4>
+                        <small class="text-muted">Performance Score</small>
+                    </div>
+                    <div class="col-4">
+                        <h4 class="text-info">92%</h4>
+                        <small class="text-muted">Punctuality</small>
+                    </div>
+                </div>
+                <div class="progress mt-3">
+                    <div class="progress-bar bg-success" style="width: 85%"></div>
+                </div>
+                <small class="text-muted">Monthly Performance</small>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Today's Classes -->
+<div class="row">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0">
+                    <i class="fas fa-calendar-day me-2"></i>Today's Classes
+                </h5>
+            </div>
+            <div class="card-body">
+                {% if timetable %}
+                    <div class="table-responsive">
+                        <table class="table table-striped">
+                            <thead>
+                                <tr>
+                                    <th>Time</th>
+                                    <th>Subject</th>
+                                    <th>Class</th>
+                                    <th>Room</th>
+                                    <th>Status</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for class in timetable %}
+                                    <tr>
+                                        <td>{{ class.start_time.strftime('%H:%M') }} - {{ class.end_time.strftime('%H:%M') }}</td>
+                                        <td>{{ class.subject }}</td>
+                                        <td>{{ class.class_name }}</td>
+                                        <td>{{ class.room }}</td>
+                                        <td>
+                                            <span class="badge bg-success">Scheduled</span>
+                                        </td>
+                                    </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                {% else %}
+                    <p class="text-center text-muted">
+                        <i class="fas fa-calendar-times me-2"></i>
+                        No classes scheduled for today.
+                    </p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Timetable Modal -->
+<div class="modal fade" id="timetableModal" tabindex="-1">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">
+                    <i class="fas fa-calendar-alt me-2"></i>My Timetable
+                </h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                {% if timetable %}
+                    <div class="table-responsive">
+                        <table class="table table-bordered">
+                            <thead>
+                                <tr>
+                                    <th>Day</th>
+                                    <th>Time</th>
+                                    <th>Subject</th>
+                                    <th>Class</th>
+                                    <th>Room</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for class in timetable %}
+                                    <tr>
+                                        <td>{{ class.day_of_week }}</td>
+                                        <td>{{ class.start_time.strftime('%H:%M') }} - {{ class.end_time.strftime('%H:%M') }}</td>
+                                        <td>{{ class.subject }}</td>
+                                        <td>{{ class.class_name }}</td>
+                                        <td>{{ class.room }}</td>
+                                    </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                {% else %}
+                    <p class="text-center text-muted">No timetable available.</p>
+                {% endif %}
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %} 

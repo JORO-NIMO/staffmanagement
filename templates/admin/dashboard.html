@@ -1,0 +1,229 @@
+{% extends "base.html" %}
+
+{% block title %}Admin Dashboard - Staff Management System{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-12">
+        <h2 class="mb-4">
+            <i class="fas fa-tachometer-alt me-2"></i>
+            Admin Dashboard
+        </h2>
+    </div>
+</div>
+
+<!-- Statistics Cards -->
+<div class="row g-4 mb-4">
+    <div class="col-md-3">
+        <div class="card bg-primary text-white">
+            <div class="card-body">
+                <div class="d-flex justify-content-between">
+                    <div>
+                        <h4 class="card-title">{{ total_teachers }}</h4>
+                        <p class="card-text">Total Teachers</p>
+                    </div>
+                    <div class="align-self-center">
+                        <i class="fas fa-chalkboard-teacher fa-2x"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-3">
+        <div class="card bg-success text-white">
+            <div class="card-body">
+                <div class="d-flex justify-content-between">
+                    <div>
+                        <h4 class="card-title">{{ total_students }}</h4>
+                        <p class="card-text">Total Students</p>
+                    </div>
+                    <div class="align-self-center">
+                        <i class="fas fa-user-graduate fa-2x"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-3">
+        <div class="card bg-info text-white">
+            <div class="card-body">
+                <div class="d-flex justify-content-between">
+                    <div>
+                        <h4 class="card-title">{{ today_attendance }}</h4>
+                        <p class="card-text">Today's Attendance</p>
+                    </div>
+                    <div class="align-self-center">
+                        <i class="fas fa-clock fa-2x"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-3">
+        <div class="card bg-warning text-white">
+            <div class="card-body">
+                <div class="d-flex justify-content-between">
+                    <div>
+                        <h4 class="card-title">{{ "Pending" }}</h4>
+                        <p class="card-text">Notifications</p>
+                    </div>
+                    <div class="align-self-center">
+                        <i class="fas fa-bell fa-2x"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Quick Actions -->
+<div class="row g-4 mb-4">
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0">
+                    <i class="fas fa-bolt me-2"></i>Quick Actions
+                </h5>
+            </div>
+            <div class="card-body">
+                <div class="row g-3">
+                    <div class="col-6">
+                        <a href="{{ url_for('performance_report') }}" class="btn btn-outline-primary w-100">
+                            <i class="fas fa-chart-line me-2"></i>Performance Report
+                        </a>
+                    </div>
+                    <div class="col-6">
+                        <a href="{{ url_for('attendance_report') }}" class="btn btn-outline-success w-100">
+                            <i class="fas fa-clock me-2"></i>Attendance Report
+                        </a>
+                    </div>
+                    <div class="col-6">
+                        <a href="{{ url_for('send_notification') }}" class="btn btn-outline-warning w-100">
+                            <i class="fas fa-bell me-2"></i>Send Notifications
+                        </a>
+                    </div>
+                    <div class="col-6">
+                        <a href="{{ url_for('procurement') }}" class="btn btn-outline-info w-100">
+                            <i class="fas fa-shopping-cart me-2"></i>Procurement
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0">
+                    <i class="fas fa-chart-pie me-2"></i>Recent Activity
+                </h5>
+            </div>
+            <div class="card-body">
+                <div class="list-group list-group-flush">
+                    <div class="list-group-item d-flex justify-content-between align-items-center">
+                        <div>
+                            <i class="fas fa-user-check text-success me-2"></i>
+                            <span>Teacher check-in</span>
+                        </div>
+                        <small class="text-muted">2 minutes ago</small>
+                    </div>
+                    <div class="list-group-item d-flex justify-content-between align-items-center">
+                        <div>
+                            <i class="fas fa-file-alt text-info me-2"></i>
+                            <span>Performance report generated</span>
+                        </div>
+                        <small class="text-muted">1 hour ago</small>
+                    </div>
+                    <div class="list-group-item d-flex justify-content-between align-items-center">
+                        <div>
+                            <i class="fas fa-bell text-warning me-2"></i>
+                            <span>Notification sent</span>
+                        </div>
+                        <small class="text-muted">3 hours ago</small>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Today's Attendance Overview -->
+<div class="row">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0">
+                    <i class="fas fa-users me-2"></i>Today's Attendance Overview
+                </h5>
+            </div>
+            <div class="card-body">
+                <div id="attendance-table">
+                    <div class="text-center">
+                        <div class="spinner-border text-primary" role="status">
+                            <span class="visually-hidden">Loading...</span>
+                        </div>
+                        <p class="mt-2">Loading attendance data...</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+$(document).ready(function() {
+    // Load today's attendance data
+    $.get('/api/attendance/today', function(data) {
+        if (data.length > 0) {
+            let tableHtml = `
+                <div class="table-responsive">
+                    <table class="table table-striped">
+                        <thead>
+                            <tr>
+                                <th>Name</th>
+                                <th>Role</th>
+                                <th>Time In</th>
+                                <th>Time Out</th>
+                                <th>Status</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+            `;
+            
+            data.forEach(function(attendance) {
+                let statusClass = attendance.status === 'present' ? 'success' : 
+                                attendance.status === 'late' ? 'warning' : 'danger';
+                
+                tableHtml += `
+                    <tr>
+                        <td>${attendance.user_name}</td>
+                        <td><span class="badge bg-secondary">${attendance.role}</span></td>
+                        <td>${attendance.time_in || 'Not checked in'}</td>
+                        <td>${attendance.time_out || 'Not checked out'}</td>
+                        <td><span class="badge bg-${statusClass}">${attendance.status}</span></td>
+                    </tr>
+                `;
+            });
+            
+            tableHtml += `
+                        </tbody>
+                    </table>
+                </div>
+            `;
+            
+            $('#attendance-table').html(tableHtml);
+        } else {
+            $('#attendance-table').html('<p class="text-center text-muted">No attendance data available for today.</p>');
+        }
+    }).fail(function() {
+        $('#attendance-table').html('<p class="text-center text-danger">Error loading attendance data.</p>');
+    });
+});
+</script>
+{% endblock %} 

@@ -1,0 +1,246 @@
+{% extends "base.html" %}
+
+{% block title %}Check In - Staff Management System{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-8">
+        <div class="card">
+            <div class="card-header">
+                <h4 class="mb-0">
+                    <i class="fas fa-sign-in-alt me-2"></i>Check In
+                </h4>
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-6">
+                        <h5>Manual Check-in</h5>
+                        <form method="POST" action="{{ url_for('check_in') }}">
+                            <div class="mb-3">
+                                <label for="checkin-method" class="form-label">Check-in Method</label>
+                                <select id="checkin-method" name="method" class="form-select" required>
+                                    <option value="manual">Manual</option>
+                                    <option value="face">Face Recognition</option>
+                                    <option value="fingerprint">Fingerprint</option>
+                                </select>
+                            </div>
+                            <button type="submit" class="btn btn-success">
+                                <i class="fas fa-clock me-2"></i>Check In Now
+                            </button>
+                        </form>
+                    </div>
+                    
+                    <div class="col-md-6">
+                        <h5>Biometric Check-in</h5>
+                        <div class="text-center">
+                            <div class="mb-3">
+                                <button class="btn btn-outline-primary btn-lg" onclick="startFaceRecognition()">
+                                    <i class="fas fa-camera fa-2x mb-2"></i><br>
+                                    Face Recognition
+                                </button>
+                            </div>
+                            <div class="mb-3">
+                                <button class="btn btn-outline-info btn-lg" onclick="startFingerprintScan()">
+                                    <i class="fas fa-fingerprint fa-2x mb-2"></i><br>
+                                    Fingerprint Scan
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <hr>
+                
+                <div class="row">
+                    <div class="col-12">
+                        <h6>Today's Information</h6>
+                        <div class="row">
+                            <div class="col-md-4">
+                                <div class="card bg-light">
+                                    <div class="card-body text-center">
+                                        <h5 class="text-primary">{{ current_user.full_name }}</h5>
+                                        <p class="text-muted">{{ current_user.role.title() }}</p>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-md-4">
+                                <div class="card bg-light">
+                                    <div class="card-body text-center">
+                                        <h5 class="text-success" id="current-time">--:--</h5>
+                                        <p class="text-muted">Current Time</p>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-md-4">
+                                <div class="card bg-light">
+                                    <div class="card-body text-center">
+                                        <h5 class="text-info" id="current-date">--</h5>
+                                        <p class="text-muted">Today's Date</p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Face Recognition Modal -->
+<div class="modal fade" id="faceRecognitionModal" tabindex="-1">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">
+                    <i class="fas fa-camera me-2"></i>Face Recognition
+                </h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body text-center">
+                <div id="camera-container">
+                    <video id="video" width="640" height="480" autoplay></video>
+                    <canvas id="canvas" width="640" height="480" style="display: none;"></canvas>
+                </div>
+                <div id="recognition-status" class="mt-3">
+                    <div class="spinner-border text-primary" role="status">
+                        <span class="visually-hidden">Processing...</span>
+                    </div>
+                    <p class="mt-2">Processing face recognition...</p>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Fingerprint Modal -->
+<div class="modal fade" id="fingerprintModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">
+                    <i class="fas fa-fingerprint me-2"></i>Fingerprint Scan
+                </h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body text-center">
+                <div class="mb-3">
+                    <i class="fas fa-fingerprint fa-4x text-primary"></i>
+                </div>
+                <div id="fingerprint-status">
+                    <div class="spinner-border text-primary" role="status">
+                        <span class="visually-hidden">Scanning...</span>
+                    </div>
+                    <p class="mt-2">Please place your finger on the scanner...</p>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+// Update current time and date
+function updateDateTime() {
+    const now = new Date();
+    const timeString = now.toLocaleTimeString();
+    const dateString = now.toLocaleDateString();
+    
+    document.getElementById('current-time').textContent = timeString;
+    document.getElementById('current-date').textContent = dateString;
+}
+
+// Update every second
+setInterval(updateDateTime, 1000);
+updateDateTime();
+
+// Face recognition functionality
+function startFaceRecognition() {
+    const modal = new bootstrap.Modal(document.getElementById('faceRecognitionModal'));
+    modal.show();
+    
+    // Simulate face recognition process
+    setTimeout(() => {
+        const statusDiv = document.getElementById('recognition-status');
+        statusDiv.innerHTML = `
+            <div class="alert alert-success">
+                <i class="fas fa-check-circle me-2"></i>
+                Face recognized successfully! Checking in...
+            </div>
+        `;
+        
+        // Submit check-in form
+        setTimeout(() => {
+            const form = document.createElement('form');
+            form.method = 'POST';
+            form.action = '{{ url_for("check_in") }}';
+            
+            const methodInput = document.createElement('input');
+            methodInput.type = 'hidden';
+            methodInput.name = 'method';
+            methodInput.value = 'face';
+            
+            form.appendChild(methodInput);
+            document.body.appendChild(form);
+            form.submit();
+        }, 2000);
+    }, 3000);
+}
+
+// Fingerprint scan functionality
+function startFingerprintScan() {
+    const modal = new bootstrap.Modal(document.getElementById('fingerprintModal'));
+    modal.show();
+    
+    // Simulate fingerprint scan process
+    setTimeout(() => {
+        const statusDiv = document.getElementById('fingerprint-status');
+        statusDiv.innerHTML = `
+            <div class="alert alert-success">
+                <i class="fas fa-check-circle me-2"></i>
+                Fingerprint verified successfully! Checking in...
+            </div>
+        `;
+        
+        // Submit check-in form
+        setTimeout(() => {
+            const form = document.createElement('form');
+            form.method = 'POST';
+            form.action = '{{ url_for("check_in") }}';
+            
+            const methodInput = document.createElement('input');
+            methodInput.type = 'hidden';
+            methodInput.name = 'method';
+            methodInput.value = 'fingerprint';
+            
+            form.appendChild(methodInput);
+            document.body.appendChild(form);
+            form.submit();
+        }, 2000);
+    }, 2500);
+}
+
+// Camera access for face recognition (placeholder)
+async function initializeCamera() {
+    try {
+        const stream = await navigator.mediaDevices.getUserMedia({ video: true });
+        const video = document.getElementById('video');
+        video.srcObject = stream;
+    } catch (err) {
+        console.log('Camera access denied or not available');
+    }
+}
+
+// Initialize camera when modal is shown
+document.getElementById('faceRecognitionModal').addEventListener('shown.bs.modal', function () {
+    initializeCamera();
+});
+</script>
+{% endblock %} 

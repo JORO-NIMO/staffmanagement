@@ -1,0 +1,169 @@
+{% extends "base.html" %}
+
+{% block title %}Student Dashboard - Staff Management System{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-12">
+        <h2 class="mb-4">
+            <i class="fas fa-user-graduate me-2"></i>
+            Student Dashboard
+        </h2>
+    </div>
+</div>
+
+<!-- Welcome Section -->
+<div class="row mb-4">
+    <div class="col-12">
+        <div class="card bg-primary text-white">
+            <div class="card-body">
+                <div class="row align-items-center">
+                    <div class="col-md-8">
+                        <h4 class="card-title">Welcome, {{ current_user.full_name }}!</h4>
+                        <p class="card-text">View your attendance records and academic information.</p>
+                    </div>
+                    <div class="col-md-4 text-md-end">
+                        <i class="fas fa-user-graduate fa-3x"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Quick Actions -->
+<div class="row g-4 mb-4">
+    <div class="col-md-4">
+        <div class="card text-center h-100">
+            <div class="card-body">
+                <i class="fas fa-sign-in-alt fa-2x text-success mb-3"></i>
+                <h5 class="card-title">Check In</h5>
+                <p class="card-text">Record your arrival time</p>
+                <a href="{{ url_for('check_in') }}" class="btn btn-success">
+                    <i class="fas fa-clock me-2"></i>Check In
+                </a>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-4">
+        <div class="card text-center h-100">
+            <div class="card-body">
+                <i class="fas fa-sign-out-alt fa-2x text-danger mb-3"></i>
+                <h5 class="card-title">Check Out</h5>
+                <p class="card-text">Record your departure time</p>
+                <a href="{{ url_for('check_out') }}" class="btn btn-danger">
+                    <i class="fas fa-clock me-2"></i>Check Out
+                </a>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-4">
+        <div class="card text-center h-100">
+            <div class="card-body">
+                <i class="fas fa-fingerprint fa-2x text-info mb-3"></i>
+                <h5 class="card-title">Face Recognition</h5>
+                <p class="card-text">Register or verify your face</p>
+                <a href="{{ url_for('register_face') }}" class="btn btn-info">
+                    <i class="fas fa-camera me-2"></i>Register Face
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Attendance Overview -->
+<div class="row g-4 mb-4">
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0">
+                    <i class="fas fa-clock me-2"></i>Today's Attendance Status
+                </h5>
+            </div>
+            <div class="card-body">
+                <p class="text-muted text-center">
+                    <i class="fas fa-info-circle me-2"></i>
+                    Attendance tracking for students will be implemented.
+                </p>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0">
+                    <i class="fas fa-chart-line me-2"></i>Attendance Overview
+                </h5>
+            </div>
+            <div class="card-body">
+                <div class="row text-center">
+                    <div class="col-4">
+                        <h4 class="text-primary">85%</h4>
+                        <small class="text-muted">Attendance Rate</small>
+                    </div>
+                    <div class="col-4">
+                        <h4 class="text-success">92%</h4>
+                        <small class="text-muted">Punctuality</small>
+                    </div>
+                    <div class="col-4">
+                        <h4 class="text-info">15</h4>
+                        <small class="text-muted">Days Present</small>
+                    </div>
+                </div>
+                <div class="progress mt-3">
+                    <div class="progress-bar bg-success" style="width: 85%"></div>
+                </div>
+                <small class="text-muted">Monthly Attendance</small>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Academic Information -->
+<div class="row">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0">
+                    <i class="fas fa-graduation-cap me-2"></i>Academic Information
+                </h5>
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-6">
+                        <h6>Student Details</h6>
+                        <table class="table table-borderless">
+                            <tr>
+                                <td><strong>Name:</strong></td>
+                                <td>{{ current_user.full_name }}</td>
+                            </tr>
+                            <tr>
+                                <td><strong>Student ID:</strong></td>
+                                <td>{{ current_user.username }}</td>
+                            </tr>
+                            <tr>
+                                <td><strong>Email:</strong></td>
+                                <td>{{ current_user.email }}</td>
+                            </tr>
+                            <tr>
+                                <td><strong>Phone:</strong></td>
+                                <td>{{ current_user.phone_number or 'Not provided' }}</td>
+                            </tr>
+                        </table>
+                    </div>
+                    <div class="col-md-6">
+                        <h6>Academic Status</h6>
+                        <div class="alert alert-info">
+                            <i class="fas fa-info-circle me-2"></i>
+                            Academic information will be displayed here.
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %} 

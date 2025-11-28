@@ -1,0 +1,98 @@
+{% extends "base.html" %}
+
+{% block title %}Welcome - Staff Management System{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-8 text-center">
+        <div class="hero-section py-5">
+            <h1 class="display-4 mb-4">
+                <i class="fas fa-school text-primary me-3"></i>
+                Staff Management System
+            </h1>
+            <p class="lead mb-5">
+                Comprehensive school management solution for attendance tracking, 
+                performance monitoring, and administrative tasks.
+            </p>
+            
+            <div class="row g-4">
+                <div class="col-md-4">
+                    <div class="card h-100 shadow-sm">
+                        <div class="card-body text-center">
+                            <i class="fas fa-user-graduate fa-3x text-primary mb-3"></i>
+                            <h5 class="card-title">Student Login</h5>
+                            <p class="card-text">Access your attendance records and academic information.</p>
+                            <a href="{{ url_for('login') }}" class="btn btn-outline-primary">
+                                <i class="fas fa-sign-in-alt me-2"></i>Student Login
+                            </a>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="col-md-4">
+                    <div class="card h-100 shadow-sm">
+                        <div class="card-body text-center">
+                            <i class="fas fa-chalkboard-teacher fa-3x text-success mb-3"></i>
+                            <h5 class="card-title">Staff Login</h5>
+                            <p class="card-text">Manage attendance, view timetables, and access reports.</p>
+                            <a href="{{ url_for('login') }}" class="btn btn-outline-success">
+                                <i class="fas fa-sign-in-alt me-2"></i>Staff Login
+                            </a>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="col-md-4">
+                    <div class="card h-100 shadow-sm">
+                        <div class="card-body text-center">
+                            <i class="fas fa-user-tie fa-3x text-warning mb-3"></i>
+                            <h5 class="card-title">Administration</h5>
+                            <p class="card-text">Administrative access for headteachers and bursars.</p>
+                            <a href="{{ url_for('login') }}" class="btn btn-outline-warning">
+                                <i class="fas fa-sign-in-alt me-2"></i>Admin Login
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="features-section mt-5">
+            <h2 class="mb-4">Key Features</h2>
+            <div class="row g-4">
+                <div class="col-md-6 col-lg-3">
+                    <div class="feature-item text-center">
+                        <i class="fas fa-fingerprint fa-2x text-primary mb-3"></i>
+                        <h6>Biometric Authentication</h6>
+                        <p class="text-muted">Face recognition and fingerprint scanning</p>
+                    </div>
+                </div>
+                
+                <div class="col-md-6 col-lg-3">
+                    <div class="feature-item text-center">
+                        <i class="fas fa-clock fa-2x text-success mb-3"></i>
+                        <h6>Attendance Tracking</h6>
+                        <p class="text-muted">Real-time check-in and check-out monitoring</p>
+                    </div>
+                </div>
+                
+                <div class="col-md-6 col-lg-3">
+                    <div class="feature-item text-center">
+                        <i class="fas fa-chart-bar fa-2x text-info mb-3"></i>
+                        <h6>Performance Reports</h6>
+                        <p class="text-muted">Weekly and monthly performance analytics</p>
+                    </div>
+                </div>
+                
+                <div class="col-md-6 col-lg-3">
+                    <div class="feature-item text-center">
+                        <i class="fas fa-bell fa-2x text-warning mb-3"></i>
+                        <h6>Smart Notifications</h6>
+                        <p class="text-muted">Email and SMS notifications</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %} 
